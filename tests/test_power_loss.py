@@ -7,6 +7,7 @@ import unittest
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -726,7 +727,8 @@ class PowerLossTests(unittest.TestCase):
             for choose in choices:
                 state = snapshot.crash(choose)
                 files = sorted((p.relative_to(disk.root), c) for p, c in state.items())
-                key = (repr(files), allowed)
+                # Keep a fixed-size key even when snapshots contain large WASM files.
+                key = sha256(repr((files, allowed)).encode()).digest()
                 if key not in self.seen:
                     self.seen.add(key)
                     self.check_state(disk, snapshot, state, path)
