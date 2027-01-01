@@ -1,0 +1,43 @@
+name: Power loss
+
+on:
+  pull_request:
+    paths: &storage
+      - rust/storage/**
+      - rust/engine/database.rs
+      - rust/engine/lock.rs
+      - rust/engine/state.rs
+      - tests/disk.py
+      - tests/test_power_loss.py
+  push:
+    branches: [main]
+    paths: *storage
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  power-loss:
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - after_a_failure_in_another_process
+          - after_a_kill_while_creating
+          - after_failed_operation
+          - after_kill_and_recovery
+          - after_repeated_failures
+          - at_every_step
+          - at_every_step_of_two_processes
+        part: ["0/4", "1/4", "2/4", "3/4"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run python -m unittest tests.test_power_loss.PowerLossTests.test_power_loss_${{ matrix.test }}
+        env:
+          POWER_LOSS_PART: ${{ matrix.part }}

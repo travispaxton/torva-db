@@ -1,0 +1,22 @@
+package torva-db:trigger@1.0.0;
+
+interface class-prices {
+  record decimal {
+    decimal: string,
+  }
+
+  record time {
+    time: string,
+  }
+
+  with-cents: func(price: decimal) -> decimal;
+  longest: func(texts: list<string>) -> option<string>;
+  %from: func(%type: u8, big: option<u64>) -> list<s64>;
+  check: func(ok: bool);
+  every: func(a: s8, b: s16, c: s32, d: u16, e: u32, f: f32, g: option<time>) -> string;
+  size: func(data: list<u8>) -> u64;
+}
+
+world shared-class {
+  export class-prices;
+}

@@ -1,0 +1,117 @@
+package torva-db:trigger@1.0.0;
+
+interface types {
+  type decimal = string;
+  type date = string;
+  type time = string;
+  type timestamp = string;
+
+  record row {
+    id: string,
+    n0: option<bool>,
+    n1: option<s8>,
+    n2: option<s16>,
+    n3: option<s32>,
+    n4: option<s64>,
+    n5: option<u8>,
+    n6: option<u16>,
+    n7: option<u32>,
+    n8: option<u64>,
+    n9: option<f32>,
+    n10: option<f64>,
+    n11: option<string>,
+    n12: option<list<u8>>,
+    n13: option<decimal>,
+    n14: option<decimal>,
+    n15: option<date>,
+    n16: option<time>,
+    n17: option<timestamp>,
+    r0: bool,
+    r1: s8,
+    r2: s16,
+    r3: s32,
+    r4: s64,
+    r5: u8,
+    r6: u16,
+    r7: u32,
+    r8: u64,
+    r9: f32,
+    r10: f64,
+    r11: string,
+    r12: list<u8>,
+    r13: decimal,
+    r14: decimal,
+    r15: date,
+    r16: time,
+    r17: timestamp,
+    %type: s32,
+    %from: s32,
+    c2x: s32,
+    line-2: s32,
+    end: s32,
+    a-b-c: s32,
+    row: s32,
+    date: s32,
+    %string: s32,
+  }
+
+  enum event {
+    insert,
+    update,
+    delete,
+  }
+
+  record change {
+    old: option<row>,
+    new: option<row>,
+  }
+
+  record batch {
+    table: string,
+    event: event,
+    changes: list<change>,
+  }
+
+  record row-error {
+    change: option<u32>,
+    message: string,
+  }
+}
+
+interface database {
+  variant value {
+    null,
+    boolean(bool),
+    signed(s64),
+    unsigned(u64),
+    float(f64),
+    text(string),
+    bytes(list<u8>),
+    decimal(string),
+    date(string),
+    time(string),
+    timestamp(string),
+  }
+
+  record output {
+    columns: list<string>,
+    rows: list<list<value>>,
+    count: u64,
+  }
+
+  execute: func(sql: string, parameters: list<value>) -> result<output, string>;
+  execute-many: func(sql: string, parameters: list<list<value>>) -> result<u64, string>;
+}
+
+world before-trigger {
+  use types.{batch, row, row-error};
+
+  export run: func(batch: batch) -> result<list<row>, list<row-error>>;
+}
+
+world after-trigger {
+  import database;
+  use types.{batch, row-error};
+
+  export run: func(batch: batch) -> result<_, list<row-error>>;
+}

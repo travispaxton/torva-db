@@ -1,0 +1,35 @@
+[package]
+name = "torva_db"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+description = "An embedded database with SQL, foreign keys and sandboxed WebAssembly triggers"
+license = "MIT"
+repository = "https://github.com/travispaxton/torva-db"
+publish = false
+
+[lib]
+name = "torva_db"
+path = "rust/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+crc32fast = "1.5"
+icu_casemap = "=2.3.0"
+icu_locale_core = "2.3"
+icu_normalizer = "=2.3.0"
+icu_properties = "=2.3.0"
+num-bigint = "0.5"
+pyo3 = { version = "0.30.1", features = ["abi3-py315"], optional = true }
+rustix = { version = "1.1", features = ["fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+torva-base = { git = "https://github.com/travispaxton/torva.git", rev = "d7dbd4f2eaa6fa65b865037f9fc2ebfadb27cb78" }
+wasmtime = { version = "51", default-features = false, features = ["component-model", "cranelift", "gc-copying", "runtime", "std"] }
+wit-parser = { version = "0.263", default-features = false, features = ["std"] }
+
+[features]
+python = ["dep:pyo3"]
+
+[profile.release]
+strip = true
