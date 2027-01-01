@@ -24,7 +24,7 @@ jobs:
       - run: uv run pyrefly check
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo clippy --locked --lib --features python -- -D warnings
+      - run: uv run cargo clippy --locked --lib --features python -- -D warnings
 
   test:
     strategy:
