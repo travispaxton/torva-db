@@ -1,0 +1,77 @@
+[project]
+name = "torva_db"
+version = "0.1.0"
+description = "An embedded database with SQL, foreign keys and sandboxed WebAssembly triggers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "travispaxton", email = "2214573+travispaxton@users.noreply.github.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Rust",
+    "Topic :: Database :: Database Engines/Servers",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/travispaxton/torva-db"
+
+[project.optional-dependencies]
+compiler = [
+    "torva>=0.8.1",
+]
+
+[tool.pyrefly]
+project-includes = [
+    "**/*.py*",
+    "**/*.ipynb",
+]
+search-path = [
+    "src",
+    ".",
+]
+project-excludes = [
+    "examples",
+    ".venv",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/*/torva/*.py" = ["F821"]
+
+[project.scripts]
+tvc = "torva_db.compiler.__main__:main"
+
+[build-system]
+requires = ["maturin>=1.16,<2.0"]
+build-backend = "maturin"
+
+[tool.maturin]
+module-name = "torva_db._rust"
+python-source = "src"
+features = ["python"]
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "rust/**/*.rs" },
+]
+
+[dependency-groups]
+dev = [
+    "pyrefly>=1.5.3",
+    "ruff>=0.17.8",
+    "torva>=0.8.1",
+    "wasmtime>=51.0.0",
+]
+
+[tool.uv.sources]
+torva = { git = "https://github.com/travispaxton/torva.git", rev = "d7dbd4f2eaa6fa65b865037f9fc2ebfadb27cb78" }

@@ -1,0 +1,77 @@
+package torva-db:trigger@1.0.0;
+
+interface types {
+  type decimal = string;
+  type date = string;
+  type time = string;
+  type timestamp = string;
+
+  record row {
+    id: u32,
+    name: string,
+    email: string,
+    country: string,
+    city: string,
+    avatar: option<list<u8>>,
+  }
+
+  enum event {
+    insert,
+    update,
+    delete,
+  }
+
+  record change {
+    old: option<row>,
+    new: option<row>,
+  }
+
+  record batch {
+    table: string,
+    event: event,
+    changes: list<change>,
+  }
+
+  record row-error {
+    change: option<u32>,
+    message: string,
+  }
+}
+
+interface database {
+  variant value {
+    null,
+    boolean(bool),
+    signed(s64),
+    unsigned(u64),
+    float(f64),
+    text(string),
+    bytes(list<u8>),
+    decimal(string),
+    date(string),
+    time(string),
+    timestamp(string),
+  }
+
+  record output {
+    columns: list<string>,
+    rows: list<list<value>>,
+    count: u64,
+  }
+
+  execute: func(sql: string, parameters: list<value>) -> result<output, string>;
+  execute-many: func(sql: string, parameters: list<list<value>>) -> result<u64, string>;
+}
+
+world before-trigger {
+  use types.{batch, row, row-error};
+
+  export run: func(batch: batch) -> result<list<row>, list<row-error>>;
+}
+
+world after-trigger {
+  import database;
+  use types.{batch, row-error};
+
+  export run: func(batch: batch) -> result<_, list<row-error>>;
+}
